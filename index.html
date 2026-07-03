@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Avançado: História da Psicologia - Capítulo 2</title>
+    <style>
+        :root {
+            --bg-base: #f3f6f4; /* Fundo pastel verde-oliva extremamente suave e limpo */
+            --primary-accent: #cbdcd0; /* Verde sálvia pastel sofisticado */
+            --secondary-accent: #fbc4ce; /* Rosa pastel queimado sutil */
+            --theme-blue: #c4d7e6; /* Azul pastel acinzentado */
+            --text-dark: #2b2d2f;
+            --text-light: #5a5e61;
+            --surface: #ffffff;
+            --border-subtle: #e3e7e5;
+            --state-correct: #cceadc;
+            --state-correct-text: #194d33;
+            --state-wrong: #f7d1d5;
+            --state-wrong-text: #661c24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-dark);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            padding: 20px;
+            display: block;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 820px;
+            margin: 40px auto;
+            background-color: var(--surface);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.03);
+            overflow: hidden;
+        }
+
+        .quiz-header {
+            background: linear-gradient(135deg, var(--secondary-accent), var(--primary-accent), var(--theme-blue));
+            padding: 45px 30px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .quiz-header h1 {
+            font-size: 25px;
+            font-weight: 600;
+            color: #2c302e;
+            letter-spacing: -0.3px;
+            margin-bottom: 10px;
+        }
+
+        .quiz-header p {
+            font-size: 14px;
+            color: #4e5250;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        .progress-track {
+            width: 100%;
+            background-color: #e8ece9;
+            height: 4px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #8fa89b;
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .quiz-main {
+            padding: 40px 35px;
+        }
+
+        .meta-info {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #a2aba5;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 15px;
+        }
+
+        .question-title {
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--text-dark);
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .options-container {
+            display: block;
+        }
+
+        .option-card {
+            display: block;
+            width: 100%;
+            background-color: #fafbfc;
+            border: 2px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 18px 22px;
+            font-size: 15px;
+            color: var(--text-dark);
+            text-align: left;
+            cursor: pointer;
+            margin-bottom: 14px;
+            transition: all 0.2s ease;
+            line-height: 1.5;
+        }
+
+        .option-card:hover:not(:disabled) {
+            border-color: #b0c4b5;
+            background-color: #f4f7f5;
+            transform: translateY(-1px);
+        }
+
+        .option-card.correct-ans {
+            background-color: var(--state-correct);
+            border-color: #99ccb3;
+            color: var(--state-correct-text);
+            font-weight: 500;
+        }
+
+        .option-card.wrong-ans {
+            background-color: var(--state-wrong);
+            border-color: #e6a1a8;
+            color: var(--state-wrong-text);
+        }
+
+        .quiz-action {
+            padding: 0 35px 45px;
+            text-align: right;
+        }
+
+        .action-btn {
+            background-color: #5d7568;
+            color: #ffffff;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: none;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(93, 117, 104, 0.2);
+        }
+
+        .action-btn:hover {
+            background-color: #495c51;
+            transform: translateY(-1px);
+        }
+
+        /* Painel de Resultados Finais */
+        .dashboard-view {
+            display: none;
+            padding: 55px 35px;
+            text-align: center;
+        }
+
+        .badge-display {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .score-title {
+            font-size: 26px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2c302e;
+        }
+
+        .score-subtitle {
+            font-size: 15px;
+            color: var(--text-light);
+            margin-bottom: 35px;
+        }
+
+        .matrix-score {
+            font-size: 52px;
+            font-weight: 700;
+            color: #5d7568;
+            margin-bottom: 40px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .reset-btn {
+            background-color: var(--primary-accent);
+            color: #35473c;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .reset-btn:hover {
+            background-color: #b7cbbe;
+        }
+
+        /* Customização Responsiva */
+        @media (max-width: 680px) {
+            .container {
+                margin: 15px auto;
+                width: 100%;
+            }
+            .quiz-header {
+                padding: 35px 20px;
+            }
+            .quiz-header h1 {
+                font-size: 20px;
+            }
+            .quiz-main {
+                padding: 30px 20px;
+            }
+            .question-title {
+                font-size: 16px;
+                margin-bottom: 25px;
+            }
+            .option-card {
+                padding: 15px 18px;
+                font-size: 14px;
+                margin-bottom: 12px;
+            }
+            .quiz-action {
+                padding: 0 20px 35px;
+            }
+            .action-btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Topo -->
+    <div class="quiz-header" id="quiz-header-region">
+        <h1>História da Psicologia Moderna</h1>
+        <p>Capítulo 2: Influências Filosóficas • Nível Avançado / Difícil</p>
+    </div>
+    
+    <div class="progress-track" id="track-container">
+        <div class="progress-fill" id="fill-element"></div>
+    </div>
+
+    <!-- Área Ativa do Quiz -->
+    <div id="active-quiz-block">
+        <div class="quiz-main">
+            <span class="meta-info" id="meta-counter">Avaliação 01 de 20</span>
+            <h2 class="question-title" id="question-payload">Carregando enunciado complexo...</h2>
+            
+            <div class="options-container" id="options-payload">
+                <!-- Injeção via Script -->
+            </div>
+        </div>
+
+        <div class="quiz-action">
+            <button class="action-btn" id="action-trigger">Submeter e Continuar</button>
+        </div>
+    </div>
+
+    <!-- Tela Epistemológica de Resultados -->
+    <div class="dashboard-view" id="dashboard-block">
+        <div class="badge-display" id="badge-icon">🔬</div>
+        <h2 class="score-title" id="dashboard-title">Análise de Desempenho</h2>
+        <div class="matrix-score" id="percent-display">0%</div>
+        <p class="score-subtitle">Você consolidou <strong id="absolute-display">0</strong> de 20 acertos estruturais do Capítulo 2.</p>
+        <button class="reset-btn" onclick="location.reload()">Reiniciar Ciclo de Avaliação</button>
+    </div>
+</div>
+
+<script>
+    // Banco de Dados Qualificado com Rigor Teórico e Datas Conforme Schultz & Schultz (2019)
+    const questions = [
+        {
+            question: "No século XVII, a fundamentação do mecanicismo ressignificou a visão de mundo ocidental. Ao analisar o impacto dos autômatos, como o célebre Pato de Vaucanson (1739), qual foi a principal implicação conceitual para a transição epistemológica que culminaria na psicologia científica?",
+            options: [
+                "A validação de que os organismos vivos possuíam uma força vital etérea e mística superior à matéria física.",
+                "A constatação de que o comportamento e as funções fisiológicas dos seres vivos podiam ser integralmente decompostos e explicados pelas leis mecânicas da física e da química, destronando o animismo clássico.",
+                "A prova experimental de que máquinas complexas eram dotadas de processos psíquicos superiores conscientes.",
+                "O isolamento da mente humana como uma estrutura imaterial inteiramente imune às pressões mecânicas do ambiente."
+            ],
+            answer: 1
+        },
+        {
+            question: "René Descartes (1596-1650), ao formular o seu dualismo substancial, promoveu uma ruptura radical com as visões filosóficas antecedentes sobre a relação mente-corpo. Essa mudança consistiu em postular:",
+            options: [
+                "A absoluta unidirecionalidade da mente sobre o corpo, sendo este último um mero receptor inerte de ordens psíquicas.",
+                "Uma interação mútua e bidirecional, na qual o corpo deixa de ser apenas uma engrenagem passiva e passa a exercer influência direta e ativa sobre o funcionamento e os conteúdos da mente.",
+                "O monismo idealista, argumentando que a matéria corporal é uma projeção imaginária da mente consciente.",
+                "A completa independência das duas substâncias, negando qualquer ponto de contato físico ou fisiológico entre elas."
+            ],
+            answer: 1
+        },
+        {
+            question: "Na física mecânica cartesiana, o corpo humano é interpretado sob a égide do determinismo. Para explicar os movimentos corporais involuntários causados por estímulos externos, Descartes formulou a 'teoria do ato reflexo'. Esse conceito antecipou diretamente qual modelo da psicologia moderna?",
+            options: [
+                "O mentalismo introspectivo da escola estruturalista de Edward Titchener.",
+                "A psicologia cognitiva voltada ao processamento holístico de informações.",
+                "A abordagem behaviorista do behaviorismo de estímulo-resposta (E-R), fundamentada no automatismo mecânico.",
+                "A teoria dos arquétipos inconscientes da psicologia analítica."
+            ],
+            answer: 2
+        },
+        {
+            question: "A engenharia mecânica do século XIX tentou replicar a cognição humana. Charles Babbage (1791-1871) projetou a 'Máquina Diferencial' e a 'Máquina Analítica'. Do ponto de vista da história da psicologia, qual foi a grande contribuição teórica desse feito tecnológico?",
+            options: [
+                "A demonstração de que a inteligência artificial operava por meio de intuições inatas livres de programação.",
+                "A evidência empírica de que o pensamento analítico e os processos de memória podiam ser simulados de forma puramente mecânica por engrenagens físicas externas.",
+                "O fim do empirismo britânico e o retorno ao misticismo racionalista medieval.",
+                "A confirmação de que os sentimentos humanos e a empatia podiam ser calculados através de matrizes puramente matemáticas."
+            ],
+            answer: 1
+        },
+        {
+            question: "Ada Lovelace (1815-1852), matemática que documentou o funcionamento da máquina analítica de Babbage, estabeleceu um postulado célebre que antecipou as discussões modernas sobre Inteligência Artificial. Qual era o cerne de sua ponderação crítica?",
+            options: [
+                "A máquina tinha a faculdade intrínseca de criar conceitos originais por livre-arbítrio.",
+                "O hardware analítico continha uma forma de alma ou psiquismo orgânico espontâneo.",
+                "A máquina não tinha pretensão de originar nada por conta própria; ela possuía capacidade puramente executiva, operando estritamente sobre aquilo que os seres humanos fossem capazes de ordenar e estruturar.",
+                "O pensamento puramente matemático jamais poderia ser reproduzido por engrenagens artificiais."
+            ],
+            answer: 2
+        },
+        {
+            question: "Ao rejeitar o inatismo cartesiano, John Locke (1632-1704) publicou em 1690 o 'Ensaio Acerca do Entendimento Humano'. Ele recorreu à expressão 'tábula rasa' para fundamentar o empirismo. De acordo com Locke, de onde provêm e como se estruturam os conteúdos da mente?",
+            options: [
+                "Derivam exclusivamente de estruturas cognitivas biológicas preexistentes ao nascimento.",
+                "Provêm unicamente da revelação metafísica e espiritual captada de forma passiva.",
+                "Provêm integralmente da experiência empírica, operando através de duas fontes indissociáveis: a sensação (impressões sensoriais diretas) e a reflexão (a operação interna da mente sobre essas impressões).",
+                "Surgem da intuição mística independente de estímulos periféricos e físicos."
+            ],
+            answer: 2
+        },
+        {
+            question: "No sistema epistemológico de John Locke (1632-1704), as ideias dividem-se em simples e complexas. Como ele conceitua o processo de formação das ideias complexas a partir do associacionismo?",
+            options: [
+                "As ideias simples se dissolvem e somem, abrindo espaço para ideias complexas inatas.",
+                "A mente, atuando de forma ativa, combina, compara e conecta as ideias simples recebidas passivamente pela sensação, estruturando novos agregados conceituais que podem ser decompostos em seus elementos originais.",
+                "As ideias complexas surgem sem qualquer correlação com o mundo sensorial e material.",
+                "A associação ocorre por um impulso estritamente biológico e genético, sem influência do ambiente externo."
+            ],
+            answer: 1
+        },
+        {
+            question: "Locke realizou uma distinção ontológica fundamental entre qualidades primárias e secundárias da matéria. Qual alternativa define perfeitamente a natureza das qualidades secundárias?",
+            options: [
+                "São propriedades intrínsecas dos objetos que existem independentemente de haver um observador (como a forma e o tamanho).",
+                "São ilusões patológicas do cérebro humano que não possuem correlação com a realidade física exterior.",
+                "São propriedades que não residem propriamente nos objetos em si, mas que se realizam apenas na percepção subjetiva do sujeito que experimenta o estímulo (como cor, som e sabor).",
+                "São conhecimentos morais inatos gravados na alma humana desde o útero."
+            ],
+            answer: 2
+        },
+        {
+            question: "George Berkeley (1685-1753) radicalizou a crítica ao materialismo ao propor o Mentalismo (*esse est percipi*). Qual é o fundamento central dessa tese radical?",
+            options: [
+                "A matéria possui existência real independente de qualquer percepção humana ou divina.",
+                "Toda a realidade exterior do mundo é estritamente mental; as qualidades primárias não passam de percepções secundárias subjetivas, de modo que os objetos físicos só existem se e quando percebidos por uma mente.",
+                "O cérebro humano produz pensamentos como um músculo produz movimentos físicos mecânicos.",
+                "A percepção psicológica é uma ilusão irrelevante para os estudos da física moderna."
+            ],
+            answer: 1
+        },
+        {
+            question: "Se, conforme Berkeley (1685-1753), a existência das coisas depende de sua percepção, o que garante a estabilidade, a ordem e a continuidade do mundo físico real quando nenhum ser humano o está observando diretamente?",
+            options: [
+                "A solidez indestrutível dos átomos físicos descrita por Isaac Newton.",
+                "A percepção contínua, perene e onipresente de Deus, que atua como o observador universal permanente da realidade.",
+                "A lei do reflexo condicionado que mantém a memória dos objetos gravada no cérebro.",
+                "Uma ilusão coletiva fixa gerada por forças evolutivas da espécie."
+            ],
+            answer: 1
+        },
+        {
+            question: "Na sua pioneira 'Teoria da Percepção Visual do Espaço' (1709), George Berkeley explicou o mecanismo psicológico pelo qual percebemos a terceira dimensão (profundidade). Essa explicação assenta-se em qual princípio?",
+            options: [
+                "Na existência de uma categoria mental inata da tridimensionalidade que independe do aprendizado prático.",
+                "Na associação progressiva obtida pela experiência tátil e cinestésica combinada ao longo do tempo com as sensações de convergência e acomodação dos movimentos oculares.",
+                "Em um fenômeno puramente geométrico e óptico que ocorre na córnea, sem intervenção da experiência subjetiva.",
+                "Na capacidade mística da alma em projetar a distância física externa de maneira imediata."
+            ],
+            answer: 1
+        },
+        {
+            question: "David Hume (1711-1776) desestruturou dogmas cartesianos ao dividir os conteúdos mentais em Impressões e Ideias. Qual distinção qualitativa ele estabeleceu entre esses dois conceitos?",
+            options: [
+                "As impressões são ideias inatas perfeitas; as ideias são cópias corrompidas de origem espiritual.",
+                "As impressões são elementos mentais inconscientes; as ideias são as manifestações puramente conscientes do ego.",
+                "As impressões são os dados imediatos, vívidos e fortes da experiência sensorial direta; as ideias são as imagens ou cópias enfraquecidas dessas impressões no pensamento e na memória.",
+                "Não há diferença entre os conceitos, sendo termos sinônimos usados na literatura clássica."
+            ],
+            answer: 2
+        },
+        {
+            question: "Hume postulou três leis fundamentais de associação mental que governam a conexão dos nossos pensamentos. São elas:",
+            options: [
+                "Inatismo, dedução racional e síntese dialética.",
+                "Semelhança, contiguidade no tempo ou espaço, e causa e efeito.",
+                "Vibração mecânica, reflexão e redução atômica.",
+                "Contraste afetivo, fixação traumática e projeção subliminar."
+            ],
+            answer: 1
+        },
+        {
+            question: "David Hartley (1705-1757) propôs uma abordagem pioneira ao correlacionar processos mentais e substratos fisiológicos. Ao defender a lei da contiguidade como base da associação, como ele explicava mecanicamente a memória e o pensamento no sistema nervoso?",
+            options: [
+                "Através do fluxo livre de espíritos animais gasosos por tubos ocos do córtex.",
+                "Por meio de microvibrações remanescentes (vibratiuncles) que persistiam no cérebro após o estímulo sensorial original cessar, servindo de base física para as ideias.",
+                "Através da regeneração celular instantânea de tecidos neurais motivada pela força de vontade.",
+                "Pela ação eletromagnética do coração, que governava os sentimentos e as memórias de forma absoluta."
+            ],
+            answer: 1
+        },
+        {
+            question: "Em 1829, James Mill publicou a 'Análise dos Fenômenos da Mente Humana'. Inspirado no mecanicismo estrito do universo de relojoaria, ele concebeu a mente como uma entidade essencialmente:",
+            options: [
+                "Ativa, criativa e governada por propósitos teleológicos próprios.",
+                "Passiva, totalmente mecânica e desprovida de livre-arbítrio, na qual as ideias são agregadas de forma rígida pela força mecânica de estímulos externos externos, tal como engrenagens de um relógio.",
+                "Mística, cujas leis escapavam inteiramente ao escrutínio empírico da ciência experimental.",
+                "Inexistente, reduzindo todo o psiquismo a comportamentos musculares periféricos observáveis."
+            ],
+            answer: 1
+        },
+        {
+            question: "Avançando em relação ao reducionismo de seu pai, John Stuart Mill (1806-1873) propôs a analogia da 'química mental' ou 'síntese criativa'. Essa tese revolucionou o associacionismo clássico porque defendia que:",
+            options: [
+                "As ideias simples se somam de maneira puramente mecânica sem gerar novas qualidades (como blocos de montar).",
+                "As ideias complexas geradas por associação adquirem propriedades qualitativamente novas e originais, resultando em uma síntese que ultrapassa a mera soma mecânica dos elementos simples que a originaram.",
+                "A mente deve abdicar da observação científica e se fundir com a especulação teológica.",
+                "O pensamento lógico provém exclusivamente de hormônios físicos secretados pela tireoide."
+            ],
+            answer: 1
+        },
+        {
+            question: "John Stuart Mill (1806-1873) defendeu com vigor que a psicologia poderia vir a se estabelecer como uma ciência empírica independente da filosofia. Qual argumento ele utilizou para sustentar essa possibilidade metodológica?",
+            options: [
+                "A mente humana era perfeita e infalível, logo, fácil de quantificar matematicamente.",
+                "Embora o comportamento humano não fosse perfeitamente previsível em termos absolutos (devido à complexidade das leis secundárias), a psicologia possuía leis primárias estáveis que podiam ser investigadas e induzidas por meio da observação e da experimentação científica.",
+                "A frenologia já havia mapeado com exatidão todas as funções da alma na superfície do crânio.",
+                "A psicologia lidava com fenômenos espirituais imateriais, o que a isentava de usar o método científico."
+            ],
+            answer: 1
+        },
+        {
+            question: "Auguste Comte (1798-1857) estabeleceu o Positivismo, corrente cultural que impactou as ciências humanas no século XIX. No estágio positivo do desenvolvimento intelectual humano, qual postura a ciência deve adotar frente à realidade?",
+            options: [
+                "Buscar as causas primeiras e a essência última de todas as coisas em explicações teológicas.",
+                "Abandonar a busca infrutífera pelas causas últimas e ocultas da natureza, concentrando-se exclusivamente em descobrir e correlacionar leis e fatos observáveis por métodos rigorosos.",
+                "Privilegiar o raciocínio dedutivo puramente abstrato alheio aos dados do ambiente físico.",
+                "Subordinar as descobertas da física clássica às interpretações dogmáticas medievais."
+            ],
+            answer: 1
+        },
+        {
+            question: "Para solucionar o problema da interação mente-corpo sem violar os princípios mecânicos da anatomia, em qual estrutura cerebral René Descartes fixou o ponto de contato entre a mente imaterial e a matéria corporal física, e por que critério lógico ele fez essa escolha?",
+            options: [
+                "No cerebelo, por ser a maior estrutura responsável pelo equilíbrio e pela coordenação motora observada nos animais.",
+                "Na glândula pineal (conarium), por se tratar de uma estrutura cerebral singular, única e não duplicada em hemisférios esquerdo/direito, o que justificava a unificação das percepções sensoriais duplas do corpo em uma experiência mental unificada.",
+                "Nos ventrículos cerebrais laterais, por conterem vácuo absoluto propício ao fluxo espiritual imaterial.",
+                "No lobo frontal esquerdo, por ser o centro exclusivo da fala e do raciocínio matemático."
+            ],
+            answer: 1
+        },
+        {
+            question: "O empirismo britânico e o associacionismo dos séculos XVII e XVIII desempenharam um papel crucial na pré-história da psicologia científica. Qual foi a herança metodológica fundamental deixada por essas escolas filosóficas para a posterior fundação da Psicologia Experimental?",
+            options: [
+                "A aceitação dogmática de verdades eternas obtidas exclusivamente por deduções lógicas puras.",
+                "A consolidação da ideia de que todos os processos mentais superiores decorrem do aprendizado empírico e do acúmulo de dados sensoriais, abrindo o caminho para estudar a consciência quebrando-a analiticamente em suas menores partes constituintes (reducionismo/atomismo).",
+                "A negação de que o cérebro físico tivesse qualquer participação ativa nos processos de tomada de decisão.",
+                "A substituição da observação de laboratório pelas técnicas de meditação contemplativa abstrata."
+            ],
+            answer: 2
+        }
+    ];
+
+    let currentIdx = 0;
+    let userScore = 0;
+
+    const metaCounter = document.getElementById('meta-counter');
+    const questionPayload = document.getElementById('question-payload');
+    const optionsPayload = document.getElementById('options-payload');
+    const actionTrigger = document.getElementById('action-trigger');
+    const fillElement = document.getElementById('fill-element');
+    
+    const activeQuizBlock = document.getElementById('active-quiz-block');
+    const dashboardBlock = document.getElementById('dashboard-block');
+    const quizHeaderRegion = document.getElementById('quiz-header-region');
+    const trackContainer = document.getElementById('track-container');
+
+    function mountQuestion() {
+        actionTrigger.style.display = 'none';
+        const qData = questions[currentIdx];
+        
+        // Atualização Dinâmica de Progresso
+        const currentProgress = (currentIdx / questions.length) * 100;
+        fillElement.style.width = `${currentProgress}%`;
+        
+        metaCounter.innerText = `Avaliação ${currentIdx + 1} de ${questions.length}`;
+        questionPayload.innerText = qData.question;
+        
+        optionsPayload.innerHTML = '';
+        
+        qData.options.forEach((txtOption, optIdx) => {
+            const btnCard = document.createElement('button');
+            btnCard.innerText = txtOption;
+            btnCard.classList.add('option-card');
+            btnCard.onclick = () => processSelection(optIdx, btnCard);
+            optionsPayload.appendChild(btnCard);
+        });
+    }
+
+    function processSelection(selectedOptIdx, elementTrigger) {
+        const qData = questions[currentIdx];
+        const allOptionCards = optionsPayload.children;
+        
+        // Bloqueio imediato para evitar múltiplos inputs
+        for(let card of allOptionCards) {
+            card.disabled = true;
+        }
+
+        if(selectedOptIdx === qData.answer) {
+            elementTrigger.classList.add('correct-ans');
+            userScore++;
+        } else {
+            elementTrigger.classList.add('wrong-ans');
+            allOptionCards[qData.answer].classList.add('correct-ans');
+        }
+
+        actionTrigger.style.display = 'inline-block';
+    }
+
+    actionTrigger.addEventListener('click', () => {
+        currentIdx++;
+        if(currentIdx < questions.length) {
+            mountQuestion();
+        } else {
+            compileFinalDashboard();
+        }
+    });
+
+    function compileFinalDashboard() {
+        fillElement.style.width = '100%';
+        activeQuizBlock.style.display = 'none';
+        quizHeaderRegion.style.display = 'none';
+        trackContainer.style.display = 'none';
+        dashboardBlock.style.display = 'block';
+
+        const finalPercentage = Math.round((userScore / questions.length) * 100);
+        document.getElementById('absolute-display').innerText = userScore;
+        document.getElementById('percent-display').innerText = `${finalPercentage}%`;
+
+        const badgeIcon = document.getElementById('badge-icon');
+        const dashboardTitle = document.getElementById('dashboard-title');
+
+        if(finalPercentage === 100) {
+            badgeIcon.innerText = '🏆';
+            dashboardTitle.innerText = 'Domínio Epistemológico Absoluto!';
+        } else if(finalPercentage >= 80) {
+            badgeIcon.innerText = '🧠';
+            dashboardTitle.innerText = 'Excelente Desempenho Crítico!';
+        } else if(finalPercentage >= 60) {
+            badgeIcon.innerText = '📚';
+            dashboardTitle.innerText = 'Bom Nível de Assimilação!';
+        } else {
+            badgeIcon.innerText = '🔍';
+            dashboardTitle.innerText = 'Revisão Textual Recomendada';
+        }
+    }
+
+    // Inicialização do fluxo do ciclo avaliativo
+    mountQuestion();
+</script>
+
+</body>
+</html>
